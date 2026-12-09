@@ -64,7 +64,7 @@ return [
 
 ### Schritt 2: Routen konfigurieren
 
-Füge Folgendes zu `config/routes.yaml` hinzu, um die Admin-API-Routen zu laden:
+Füge Folgendes zu `config/routes_admin.yaml` hinzu, um die Admin-API-Routen zu laden (nur im Admin-Kontext):
 
 ```yaml
 sulu_article_configuration_api:
@@ -141,6 +141,13 @@ Property mit gleichem Namen ersetzt es, und `<tag name="article_configuration.re
 Die Werte werden als JSON gespeichert, ein neues Feld braucht also nie ein Schema-Update. Ebenen, Werte-Typen,
 Übersetzungen und ein vollständiges Beispiel stehen in [docs/configuration.de.md](docs/configuration.de.md).
 
+### Berechtigungen
+
+Die Konfiguration gehört zum Artikel. Lesen (Reiter und `GET /admin/api/article-configurations/{id}`) setzt das
+Recht „Anzeigen“ für Artikel voraus, Speichern (`PUT`) das Recht „Bearbeiten“. Bei mehr als einer Artikelgruppe
+zählt zusätzlich das Recht der Gruppe des Artikels, wie beim Reiter selbst. Die Rechte stehen unter
+**Einstellungen → Benutzerrollen** bei den Artikeln.
+
 ### Frontend-Nutzung (Twig)
 
 Das Bundle stellt eine Twig-Funktion bereit, um die Konfiguration in Twig-Templates bereit zu stellen:
@@ -156,6 +163,7 @@ Das Bundle stellt eine Twig-Funktion bereit, um die Konfiguration in Twig-Templa
 <article class="article article--{{ articleConfig.layoutStyle }}{% if articleConfig.customCssClass %} {{ articleConfig.customCssClass }}{% endif %}">
     
     {% if articleConfig.showReadingTime %}
+        {# reading_time: berechnet das Projekt, das Bundle liefert es nicht #}
         <span class="reading-time">{{ reading_time }} Min. Lesezeit</span>
     {% endif %}
     
@@ -221,6 +229,7 @@ Das Bundle stellt eine Twig-Funktion bereit, um die Konfiguration in Twig-Templa
     {% if articleConfig.enableSidebar %}
         <div class="layout__sidebar layout__sidebar--{{ articleConfig.sidebarPosition }}">
             {% if articleConfig.showToc %}
+                {# render_toc(): eine Funktion des Projekts, das Bundle liefert sie nicht #}
                 {{ render_toc(content) }}
             {% endif %}
         </div>

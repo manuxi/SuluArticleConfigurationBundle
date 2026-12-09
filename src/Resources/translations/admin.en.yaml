@@ -8,11 +8,11 @@ sulu_article_configuration:
     sidebar_options: "Sidebar"
     layout_style:
         title: "Layout Style"
-        info: "Width of the article content column. Default: full width."
-        default: "Default (68rem)"
-        wide: "Wide (84rem)"
+        info: "Width of the content column, the theme sets the sizes. Default: full width."
+        default: "Default"
+        wide: "Wide"
         fullwidth: "Full Width"
-        narrow: "Narrow (46rem, reading mode)"
+        narrow: "Narrow (reading mode)"
     show_toc:
         title: "Table of Contents"
         info: "Shows an automatically generated table of contents in the sidebar."
@@ -27,7 +27,7 @@ sulu_article_configuration:
         info: "Shows a list of related articles at the end of the article."
     enable_sidebar:
         title: "Enable Sidebar"
-        info: "Shows sidebar with TOC/Related Content"
+        info: "Shows the sidebar next to the article, e.g. with the table of contents or related articles."
     sidebar_position:
         title: "Sidebar Position"
         info: "Default: Right."

@@ -8,11 +8,11 @@ sulu_article_configuration:
     sidebar_options: "Sidebar"
     layout_style:
         title: "Layout-Stil"
-        info: "Breite der Artikel-Inhaltsspalte. Standard: Volle Breite."
-        default: "Standard (68rem)"
-        wide: "Breit (84rem)"
+        info: "Breite der Inhaltsspalte, die Maße legt das Theme fest. Standard: Volle Breite."
+        default: "Standard"
+        wide: "Breit"
         fullwidth: "Volle Breite"
-        narrow: "Schmal (46rem, Reading Mode)"
+        narrow: "Schmal (Lesemodus)"
     show_toc:
         title: "Inhaltsverzeichnis"
         info: "Zeigt ein automatisch erzeugtes Inhaltsverzeichnis in der Sidebar."
@@ -27,9 +27,9 @@ sulu_article_configuration:
         info: "Zeigt eine Liste verwandter Artikel am Artikelende."
     enable_sidebar:
         title: "Sidebar aktivieren"
-        info: "Zeigt Sidebar mit TOC/Related Content"
+        info: "Zeigt die Sidebar neben dem Artikel, z. B. mit Inhaltsverzeichnis oder ähnlichen Artikeln."
     sidebar_position:
-        title: "Sidebar Position"
+        title: "Position der Sidebar"
         info: "Standard: Rechts."
         left: "Links"
         right: "Rechts"
@@ -46,5 +46,5 @@ sulu_article_configuration:
         info: "Blendet das Veröffentlichungsdatum im Artikel-Header aus."
     styling: "Design"
     custom_css_class:
-        title: "CSS Klasse"
+        title: "CSS-Klasse"
         info: "Benutzerdefinierte CSS-Klasse für den Artikel-Container."
