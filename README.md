@@ -64,7 +64,7 @@ return [
 
 ### Step 2: Configure routes
 
-Add the following to `config/routes.yaml` to load the Admin API routes:
+Add the following to `config/routes_admin.yaml` to load the admin API routes (admin context only):
 
 ```yaml
 sulu_article_configuration_api:
@@ -141,6 +141,13 @@ same name replaces it, and `<tag name="article_configuration.remove"/>` removes 
 Values are stored as JSON, so a new field never needs a schema update. See [docs/configuration.en.md](docs/configuration.en.md)
 for the levels, value types, translations and a complete example.
 
+### Permissions
+
+The configuration belongs to the article. Reading it (the tab and `GET /admin/api/article-configurations/{id}`)
+needs the view permission on articles, saving it (`PUT`) the edit permission. With more than one article group the
+permission of the article's group is checked as well, like for the tab itself. Set them in **Settings → User roles**
+under the articles.
+
 ### Frontend Usage (Twig)
 
 The bundle provides a Twig function to access the resolved configuration in your twig templates:
@@ -156,6 +163,7 @@ The bundle provides a Twig function to access the resolved configuration in your
 <article class="article article--{{ articleConfig.layoutStyle }}{% if articleConfig.customCssClass %} {{ articleConfig.customCssClass }}{% endif %}">
     
     {% if articleConfig.showReadingTime %}
+        {# reading_time: computed by your project, the bundle does not provide it #}
         <span class="reading-time">{{ reading_time }} min read</span>
     {% endif %}
     
@@ -221,6 +229,7 @@ The bundle provides a Twig function to access the resolved configuration in your
     {% if articleConfig.enableSidebar %}
         <div class="layout__sidebar layout__sidebar--{{ articleConfig.sidebarPosition }}">
             {% if articleConfig.showToc %}
+                {# render_toc(): a function of your project, the bundle does not provide it #}
                 {{ render_toc(content) }}
             {% endif %}
         </div>

@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+### Security
+- `ArticleConfigurationController` checked no permissions: every admin user could read and change the configuration
+  of any article through `/admin/api/article-configurations/{id}`. It now implements `SecuredControllerInterface`
+  (context `sulu.article.articles`: `GET` needs view, `PUT` edit) and, with more than one article group, checks the
+  context of the article's group as well. The controller takes `SecurityCheckerInterface` and `ArticleGroupProvider`
+  as additional arguments.
+
+### Changed
+- Admin texts: the layout widths (68rem, 84rem, 46rem) are gone from the labels, the theme sets them; the sidebar
+  info no longer reads "TOC/Related Content".
+- README: the admin API route belongs into `config/routes_admin.yaml`; `reading_time` and `render_toc()` in the
+  Twig examples are marked as project functions; new section on permissions.
+- `composer.json`: `homepage` and `support`.
+
 ## 3.0.0
 
 ### Breaking changes

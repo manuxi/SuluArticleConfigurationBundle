@@ -3,6 +3,11 @@
     "type": "symfony-bundle",
     "description": "Bundle for extended Article Configuration in Sulu",
     "license": "MIT",
+    "homepage": "https://github.com/manuxi/SuluArticleConfigurationBundle",
+    "support": {
+        "issues": "https://github.com/manuxi/SuluArticleConfigurationBundle/issues",
+        "source": "https://github.com/manuxi/SuluArticleConfigurationBundle"
+    },
     "keywords": [
         "sulu",
         "suluCms",
