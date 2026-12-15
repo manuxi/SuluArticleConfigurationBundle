@@ -14,7 +14,11 @@
   info no longer reads "TOC/Related Content".
 - README: the admin API route belongs into `config/routes_admin.yaml`; `reading_time` and `render_toc()` in the
   Twig examples are marked as project functions; new section on permissions.
-- `composer.json`: `homepage` and `support`.
+
+## 3.0.1
+
+### Changed
+- `composer.json` has `homepage` and `support` (issues, source), so tools that read the package metadata can link to the repository.
 
 ## 3.0.0
 
