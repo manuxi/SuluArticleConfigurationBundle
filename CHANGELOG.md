@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.1
+
+### Changed
+- `composer.json` has `homepage` and `support` (issues, source), so tools that read the package metadata can link to the repository.
+
 ## 3.0.0
 
 ### Breaking changes

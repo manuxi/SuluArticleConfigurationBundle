@@ -3,6 +3,7 @@
     "type": "symfony-bundle",
     "description": "Bundle for extended Article Configuration in Sulu",
     "license": "MIT",
+    "homepage": "https://github.com/manuxi/SuluArticleConfigurationBundle",
     "keywords": [
         "sulu",
         "suluCms",
@@ -15,6 +16,10 @@
             "email": "manu@bytefresser.de"
         }
     ],
+    "support": {
+        "issues": "https://github.com/manuxi/SuluArticleConfigurationBundle/issues",
+        "source": "https://github.com/manuxi/SuluArticleConfigurationBundle"
+    },
     "require": {
         "php": "^8.2",
         "doctrine/doctrine-bundle": "^2.13",
