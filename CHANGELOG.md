@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.2
 
 ### Security
 - `ArticleConfigurationController` checked no permissions: every admin user could read and change the configuration
