@@ -10,14 +10,21 @@ use FOS\RestBundle\View\ViewHandlerInterface;
 use Manuxi\SuluArticleConfigurationBundle\Controller\Admin\ArticleConfigurationController;
 use Manuxi\SuluArticleConfigurationBundle\Entity\ArticleConfiguration;
 use Manuxi\SuluArticleConfigurationBundle\Repository\ArticleConfigurationRepository;
+use Manuxi\SuluArticleConfigurationBundle\Service\ArticleGroupProvider;
 use Manuxi\SuluArticleConfigurationBundle\Tests\Support\TestSchemaFactory;
 use PHPUnit\Framework\TestCase;
 use Sulu\Article\Domain\Model\ArticleDimensionContentInterface;
 use Sulu\Article\Domain\Model\ArticleInterface;
 use Sulu\Article\Domain\Repository\ArticleRepositoryInterface;
+use Sulu\Bundle\AdminBundle\Metadata\FormMetadata\FormGroup;
 use Sulu\Content\Application\ContentAggregator\ContentAggregatorInterface;
+use Sulu\Component\Security\Authorization\PermissionTypes;
+use Sulu\Component\Security\Authorization\SecurityCheckerInterface;
+use Sulu\Component\Security\Authorization\SecurityCondition;
+use Sulu\Component\Security\SecuredControllerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 class ArticleConfigurationControllerTest extends TestCase
 {
@@ -26,6 +33,8 @@ class ArticleConfigurationControllerTest extends TestCase
     private ArticleRepositoryInterface $articleRepository;
     private ContentAggregatorInterface $contentAggregator;
     private ViewHandlerInterface $viewHandler;
+    private SecurityCheckerInterface $securityChecker;
+    private ArticleGroupProvider $groupProvider;
     private ArticleConfigurationController $controller;
 
     protected function setUp(): void
@@ -35,6 +44,8 @@ class ArticleConfigurationControllerTest extends TestCase
         $this->articleRepository = $this->createMock(ArticleRepositoryInterface::class);
         $this->contentAggregator = $this->createMock(ContentAggregatorInterface::class);
         $this->viewHandler = $this->createMock(ViewHandlerInterface::class);
+        $this->securityChecker = $this->createMock(SecurityCheckerInterface::class);
+        $this->groupProvider = $this->createMock(ArticleGroupProvider::class);
 
         $this->controller = new ArticleConfigurationController(
             $this->repository,
@@ -42,8 +53,86 @@ class ArticleConfigurationControllerTest extends TestCase
             $this->articleRepository,
             $this->contentAggregator,
             TestSchemaFactory::createSchema(),
-            $this->viewHandler
+            $this->viewHandler,
+            $this->securityChecker,
+            $this->groupProvider,
         );
+    }
+
+    /**
+     * Two article groups: "blog" with article_blog, "news" with article_news.
+     */
+    private function mockTwoGroups(): void
+    {
+        $this->groupProvider->method('getGroups')->willReturn([
+            'blog' => new FormGroup('blog', 'Blog', ['article_blog']),
+            'news' => new FormGroup('news', 'News', ['article_news']),
+        ]);
+        $this->groupProvider->method('getGroupIdentifier')->willReturnMap([
+            ['article_blog', 'blog'],
+            ['article_news', 'news'],
+        ]);
+    }
+
+    public function testIsSecuredByTheArticleContext(): void
+    {
+        $this->assertInstanceOf(SecuredControllerInterface::class, $this->controller);
+        $this->assertSame('sulu.article.articles', $this->controller->getSecurityContext());
+        $this->assertSame('de', $this->controller->getLocale(new Request(['locale' => 'de'])));
+        $this->assertNull($this->controller->getLocale(new Request()));
+    }
+
+    public function testGetActionChecksTheViewPermissionOfTheArticleGroup(): void
+    {
+        $this->mockTwoGroups();
+        $this->mockArticleWithTemplateKey('article_news');
+        $this->viewHandler->method('handle')->willReturn(new Response());
+
+        $this->securityChecker->expects($this->once())
+            ->method('checkPermission')
+            ->with(
+                $this->callback(fn (SecurityCondition $condition) => 'sulu.article.articles_news' === $condition->getSecurityContext()
+                    && 'de' === $condition->getLocale()),
+                PermissionTypes::VIEW,
+            );
+
+        $this->controller->getAction('123-456', new Request(['locale' => 'de']));
+    }
+
+    public function testPutActionChecksTheEditPermissionOfTheArticleGroupBeforeWriting(): void
+    {
+        $this->mockTwoGroups();
+        $this->mockArticleWithTemplateKey('article_blog');
+
+        $this->securityChecker->expects($this->once())
+            ->method('checkPermission')
+            ->with(
+                $this->callback(fn (SecurityCondition $condition) => 'sulu.article.articles_blog' === $condition->getSecurityContext()),
+                PermissionTypes::EDIT,
+            )
+            ->willThrowException(new AccessDeniedException());
+
+        $this->repository->expects($this->never())->method('findByArticleId');
+        $this->entityManager->expects($this->never())->method('persist');
+        $this->entityManager->expects($this->never())->method('flush');
+
+        $this->expectException(AccessDeniedException::class);
+
+        $this->controller->putAction('123-456', new Request(['locale' => 'de'], [], [], [], [], [], json_encode(['default' => true])));
+    }
+
+    public function testWithOneArticleGroupOnlyTheGeneralContextApplies(): void
+    {
+        $this->groupProvider->method('getGroups')->willReturn([
+            'default' => new FormGroup('default', 'Default', ['article_blog']),
+        ]);
+        $this->mockArticleWithTemplateKey('article_blog');
+        $this->viewHandler->method('handle')->willReturn(new Response());
+
+        // the general context is checked by Sulu's security listener (SecuredControllerInterface), not here
+        $this->securityChecker->expects($this->never())->method('checkPermission');
+
+        $this->controller->getAction('123-456', new Request(['locale' => 'de']));
     }
 
     private function mockArticleWithTemplateKey(?string $templateKey): void

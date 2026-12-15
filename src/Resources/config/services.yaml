@@ -66,6 +66,8 @@ services:
             - '@Sulu\Content\Application\ContentAggregator\ContentAggregatorInterface'
             - '@Manuxi\SuluArticleConfigurationBundle\Schema\ConfigurationSchema'
             - '@fos_rest.view_handler'
+            - '@sulu_security.security_checker'
+            - '@Manuxi\SuluArticleConfigurationBundle\Service\ArticleGroupProvider'
         tags:
             - { name: 'sulu.context', context: 'admin' }
 
